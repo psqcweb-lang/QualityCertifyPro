@@ -1,8 +1,10 @@
-import { type User, type UpsertUser, type CarouselSlide, type InsertCarouselSlide } from "@shared/schema";
+import { type User, type UpsertUser, type CarouselSlide, type InsertCarouselSlide, users } from "@shared/schema";
 import { randomUUID } from "crypto";
+import { db } from "./db";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
+  getAllUsers(): Promise<User[]>;
   upsertUser(user: UpsertUser): Promise<User>;
   
   getAllCarouselSlides(): Promise<CarouselSlide[]>;
@@ -37,6 +39,16 @@ export class MemStorage implements IStorage {
 
   async getUser(id: string): Promise<User | undefined> {
     return this.users.get(id);
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    // Use database instead of in-memory storage for users
+    try {
+      return await db.select().from(users);
+    } catch (error) {
+      console.error('Error fetching users from database:', error);
+      return Array.from(this.users.values());
+    }
   }
 
   async upsertUser(userData: UpsertUser): Promise<User> {

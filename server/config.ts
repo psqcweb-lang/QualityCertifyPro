@@ -73,6 +73,9 @@ export function getConfig(): AppConfig {
   const authProvider = (process.env.AUTH_PROVIDER as AppConfig['auth']['provider']) || detectAuthProvider();
   const storageProvider = (process.env.STORAGE_PROVIDER as AppConfig['storage']['provider']) || detectStorageProvider();
   
+  console.log('[CONFIG] Auth provider:', authProvider);
+  console.log('[CONFIG] Storage provider:', storageProvider);
+  
   return {
     auth: {
       provider: authProvider,
