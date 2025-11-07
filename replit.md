@@ -4,28 +4,26 @@
 
 PS Quality Certifications is a professional quality management and ISO certification services website. The application features a public-facing marketing site with a dynamic hero carousel, showcasing services, blog content, and gallery images, alongside an admin panel for complete content management. Built with a modern React frontend and Express backend, the site emphasizes trust, professionalism, and content clarity while maintaining dual-mode design—polished public pages and streamlined admin functionality.
 
-**Platform Independence**: The application is architected to be platform-independent and can be deployed on any hosting platform (Vercel, AWS, DigitalOcean, Heroku, etc.) without tight coupling to Replit services. Authentication and storage are abstracted through provider interfaces, making it easy to swap implementations based on deployment environment.
+**Simple & Portable**: The application uses straightforward local authentication (username/password) and can be deployed on any hosting platform (Vercel, AWS, DigitalOcean, Heroku, etc.). The authentication system is simplified with no platform-specific dependencies.
 
 ## Recent Changes (November 2025)
 
-### Platform Independence (Latest)
-- Abstracted authentication and storage into pluggable provider system
-- Automatic provider detection based on environment variables
-- Replit Auth provider for native Replit deployment
-- Local Auth provider for portable deployments (with login form)
-- Replit Storage provider for Replit Object Storage
-- S3 Storage provider for AWS S3 and compatible services (MinIO, DigitalOcean Spaces, etc.)
-- Centralized configuration system with clear error messages
-- Session secret validation preventing weak defaults in production
-- Comprehensive deployment documentation for multiple platforms
+### Authentication Simplification (Latest)
+- Simplified to **local authentication only** with username/password
+- Removed Replit Auth provider and all platform-specific detection logic
+- Hard-wired LocalAuthProvider for straightforward deployment anywhere
+- Kept AuthProvider interface for future extensibility if needed
+- Database-backed user storage with bcrypt password hashing
+- Default admin credentials: username=admin, password=admin123
 
 ### Authentication & Security
-- Implemented Replit Auth with OpenID Connect for admin authentication
+- Local session-based authentication with Passport.js
 - Protected all admin routes with authentication middleware
 - Session management using PostgreSQL-backed storage with auto-table creation
 - Secure post-login redirect with comprehensive path sanitization to prevent open redirect attacks
 - Login/logout functionality with proper session cleanup
 - Environment-conditional security settings (cookie security, trust proxy)
+- Bcrypt password hashing (10 rounds) for secure credential storage
 
 ### Image Upload & Object Storage
 - Integrated Replit Object Storage for cloud-based image management
@@ -92,9 +90,8 @@ Preferred communication style: Simple, everyday language.
 - Admin endpoints (authenticated): `/api/admin/carousel-slides` (GET, POST, PUT, DELETE)
 - Object Storage endpoints (authenticated): `/api/objects/upload` (POST), `/api/carousel-images` (POST)
 - Authentication endpoints: 
-  - `/api/login` (GET for Replit Auth OIDC flow, POST for local auth with credentials)
-  - `/api/callback` (GET for OAuth callback)
-  - `/api/logout` (GET redirect, POST JSON response)
+  - `/api/login` (POST with username/password credentials)
+  - `/api/logout` (POST to destroy session)
   - `/api/user` (GET for authentication status)
 
 **Development Setup**:
@@ -104,16 +101,11 @@ Preferred communication style: Simple, everyday language.
 
 **Data Validation**: Zod schemas for runtime type validation integrated with Drizzle ORM
 
-**Provider Architecture**:
-- Interface-based authentication and storage abstraction
-- Provider factory pattern for runtime provider selection
-- Auto-detection based on environment variables
-- Clear separation of concerns for platform independence
-
-**Authentication Providers**:
-- ReplitAuthProvider: OpenID Connect integration for Replit platform
-- LocalAuthProvider: Session-based authentication for portable deployments
-- Pluggable design allows adding Auth.js, Auth0, or custom providers
+**Authentication Architecture**:
+- LocalAuthProvider: Simple session-based authentication with username/password
+- Passport.js with Local Strategy for credential validation
+- AuthProvider interface retained for potential future extensions
+- Direct instantiation (no runtime provider selection complexity)
 
 **Storage Providers**:
 - ReplitStorageProvider: Integration with Replit Object Storage
@@ -196,8 +188,7 @@ Preferred communication style: Simple, everyday language.
 **Date Handling**: date-fns for date formatting and manipulation
 
 **Authentication & Session**:
-- Passport.js with passport-local strategy adapter
-- OpenID Client for Replit Auth integration
+- Passport.js with passport-local strategy for username/password auth
 - connect-pg-simple for PostgreSQL session storage
-- Google Auth Library for token verification
+- Bcrypt for password hashing
 - Session-based authentication with secure cookies

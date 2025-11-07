@@ -1,33 +1,28 @@
 # Deployment Guide
 
-This application is designed to be platform-independent and can be deployed on various hosting platforms. The application uses a provider-based architecture for authentication and storage, making it easy to switch between different services based on your deployment environment.
+This application uses straightforward local username/password authentication and can be deployed on any hosting platform.
 
 ## Architecture Overview
 
-The application uses two main provider systems:
+**Authentication**: Local session-based authentication with username/password (default: admin/admin123)
 
-1. **Authentication Provider**: Handles user authentication and session management
-2. **Storage Provider**: Handles file uploads and object storage
+**Storage**: File uploads via Object Storage (Replit or S3-compatible)
 
-## Provider Selection
+**Database**: PostgreSQL for data persistence and session storage
 
-Providers are automatically detected based on environment variables:
+## Storage Selection
 
-**Authentication**: 
-- Replit Auth (OIDC) - Auto-detected when `REPL_ID` and `ISSUER_URL` are present
-- Local Auth - Auto-detected otherwise (development/testing only, not production-ready)
-- **Production Recommendation**: Implement Auth.js, Auth0, or another OAuth provider for production deployments
+Storage provider is automatically detected based on environment variables:
 
 **Storage**:
 - Replit Object Storage - Auto-detected when `PUBLIC_OBJECT_SEARCH_PATHS` is present
 - S3-compatible - Auto-detected when `S3_BUCKET` is present
 - **Required**: Must configure either Replit or S3 storage - application will fail to start without storage configuration
 
-You can also explicitly set providers:
+You can also explicitly set the storage provider:
 
 ```bash
-# Explicitly set providers (optional - auto-detection usually works)
-AUTH_PROVIDER=replit|local
+# Explicitly set storage provider (optional - auto-detection usually works)
 STORAGE_PROVIDER=replit|s3
 ```
 
@@ -39,17 +34,15 @@ STORAGE_PROVIDER=replit|s3
 
 **Best for**: Quick deployment, prototyping, integrated development
 
-The application is pre-configured to work on Replit with zero configuration:
+The application is pre-configured to work on Replit with minimal configuration:
 
-1. Authentication: Uses Replit Auth (OpenID Connect)
-2. Storage: Uses Replit Object Storage
-3. Database: Uses Replit PostgreSQL
+1. Authentication: Local username/password (default admin/admin123)
+2. Storage: Replit Object Storage
+3. Database: Replit PostgreSQL
 
 **Required Environment Variables**:
 ```bash
 # Auto-provided by Replit
-REPL_ID=your-repl-id
-ISSUER_URL=https://replit.com/oidc
 PUBLIC_OBJECT_SEARCH_PATHS=/bucket-name/public
 PRIVATE_OBJECT_DIR=/bucket-name/.private
 DEFAULT_OBJECT_STORAGE_BUCKET_ID=bucket-id
@@ -60,7 +53,8 @@ SESSION_SECRET=your-session-secret
 **Steps**:
 1. Fork or import this repository
 2. Replit automatically provisions database and object storage
-3. Click "Run" - that's it!
+3. Run the admin user creation script: `npm run create-admin`
+4. Click "Run" and log in with admin/admin123
 
 ---
 
@@ -68,18 +62,13 @@ SESSION_SECRET=your-session-secret
 
 **Best for**: Serverless deployments, edge computing, automatic scaling
 
-**Authentication**: Replit Auth is Replit-specific. For portable deployments, you have several options:
-1. **Remove admin authentication** (make admin routes public) - Only for private/internal use
-2. **Implement Auth.js/NextAuth** (recommended) - Supports Google, GitHub, email, etc.
-3. **Use a third-party service** - Auth0, Clerk, Supabase Auth, etc.
-4. **Local auth** (development only) - Basic session-based auth, not production-ready
-
+**Authentication**: Local username/password authentication with bcrypt-hashed passwords
 **Storage**: AWS S3 or compatible service (DigitalOcean Spaces, Wasabi, etc.) - **Required**
 **Database**: Neon, Supabase, or any PostgreSQL provider
 
 **Important Notes**: 
 - For portable deployments (non-Replit), you must configure S3-compatible storage
-- The built-in local auth is for development/testing only - implement proper authentication for production
+- Change the default admin password immediately after deployment
 
 **Required Environment Variables**:
 ```bash
@@ -88,9 +77,6 @@ DATABASE_URL=postgresql://user:password@host:5432/database
 
 # Session
 SESSION_SECRET=your-random-secret-key-min-32-chars
-
-# Auth (auto-detected as 'local')
-# No additional variables needed for local auth
 
 # Storage (S3)
 STORAGE_PROVIDER=s3
@@ -317,16 +303,9 @@ The build process:
 | `DATABASE_URL` | PostgreSQL connection string | `postgresql://user:pass@host:5432/db` |
 | `SESSION_SECRET` | Secret key for sessions (32+ chars) | `your-super-secret-key-here` |
 
-### Authentication (Auto-detected)
+### Authentication
 
-#### For Replit:
-| Variable | Description |
-|----------|-------------|
-| `REPL_ID` | Auto-provided by Replit |
-| `ISSUER_URL` | Auto-provided by Replit |
-
-#### For Local Auth:
-No additional variables needed. Local auth is used when Replit auth is not available.
+No additional environment variables needed. The application uses local username/password authentication with the default credentials (admin/admin123). Change the password after deployment.
 
 ### Storage (Choose One)
 
@@ -352,7 +331,6 @@ No additional variables needed. Local auth is used when Replit auth is not avail
 |----------|-------------|---------|
 | `NODE_ENV` | Environment mode | `development` |
 | `PORT` | Server port | `5000` |
-| `AUTH_PROVIDER` | Force specific auth provider | Auto-detected |
 | `STORAGE_PROVIDER` | Force specific storage provider | Auto-detected |
 
 ---
@@ -389,7 +367,6 @@ S3_ENDPOINT=http://localhost:9000
 S3_REGION=us-east-1
 S3_ACCESS_KEY_ID=minioadmin
 S3_SECRET_ACCESS_KEY=minioadmin
-AUTH_PROVIDER=local
 EOF
 
 # Run the application
@@ -429,7 +406,7 @@ npm run dev
 
 ### "Provider not found" errors
 - Check that required environment variables are set
-- Verify AUTO_PROVIDER or STORAGE_PROVIDER values are correct
+- Verify STORAGE_PROVIDER value is correct (replit or s3)
 
 ### Database connection issues
 - Ensure DATABASE_URL format is correct
