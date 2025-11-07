@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertCarouselSlideSchema } from "@shared/schema";
+import { insertCarouselSlideSchema, insertServiceSchema } from "@shared/schema";
 import { createAuthProvider, createStorageProvider } from "./providers/factory";
 import { getSession } from "./session";
 import { config } from "./config";
@@ -145,6 +145,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error normalizing image path:", error);
       res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Public routes - get active services
+  app.get("/api/services", async (req, res) => {
+    try {
+      const services = await storage.getActiveServices();
+      res.json(services);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch services" });
+    }
+  });
+
+  // Admin routes - manage services (protected)
+  app.get("/api/admin/services", (req, res, next) => authProvider.ensureAuthenticated(req, res, next), async (req, res) => {
+    try {
+      const services = await storage.getAllServices();
+      res.json(services);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch services" });
+    }
+  });
+
+  app.post("/api/admin/services", (req, res, next) => authProvider.ensureAuthenticated(req, res, next), async (req, res) => {
+    try {
+      const validatedData = insertServiceSchema.parse(req.body);
+      const service = await storage.createService(validatedData);
+      res.status(201).json(service);
+    } catch (error) {
+      console.error("Error creating service:", error);
+      res.status(400).json({ error: "Invalid service data" });
+    }
+  });
+
+  app.put("/api/admin/services/:id", (req, res, next) => authProvider.ensureAuthenticated(req, res, next), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const validatedData = insertServiceSchema.partial().parse(req.body);
+      const service = await storage.updateService(id, validatedData);
+      
+      if (!service) {
+        return res.status(404).json({ error: "Service not found" });
+      }
+      
+      res.json(service);
+    } catch (error) {
+      console.error("Error updating service:", error);
+      res.status(400).json({ error: "Invalid service data" });
+    }
+  });
+
+  app.delete("/api/admin/services/:id", (req, res, next) => authProvider.ensureAuthenticated(req, res, next), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deleteService(id);
+      
+      if (!success) {
+        return res.status(404).json({ error: "Service not found" });
+      }
+      
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete service" });
     }
   });
 
