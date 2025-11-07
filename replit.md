@@ -6,6 +6,22 @@ PS Quality Certifications is a professional quality management and ISO certifica
 
 ## Recent Changes (November 2025)
 
+### Authentication & Security (Latest)
+- Implemented Replit Auth with OpenID Connect for admin authentication
+- Protected all admin routes with authentication middleware
+- Session management using PostgreSQL-backed storage with auto-table creation
+- Secure post-login redirect with comprehensive path sanitization to prevent open redirect attacks
+- Login/logout functionality with proper session cleanup
+- Environment-conditional security settings (cookie security, trust proxy)
+
+### Image Upload & Object Storage
+- Integrated Replit Object Storage for cloud-based image management
+- Replaced URL input with file upload interface using Uppy file uploader
+- Presigned URL generation for secure, direct-to-cloud uploads
+- ACL-based access control with public read permissions for carousel images
+- Path normalization API endpoint for reliable image references
+- ObjectUploader component with drag-and-drop support
+
 ### Hero Carousel Feature
 - Converted static hero section into a dynamic auto-playing carousel
 - Admin interface for managing multiple hero slides (create, edit, delete, reorder)
@@ -58,7 +74,9 @@ Preferred communication style: Simple, everyday language.
 
 **API Design**: RESTful endpoints with conventional HTTP methods
 - Public endpoints: `/api/carousel-slides` (GET)
-- Admin endpoints: `/api/admin/carousel-slides` (GET, POST, PUT, DELETE)
+- Admin endpoints (authenticated): `/api/admin/carousel-slides` (GET, POST, PUT, DELETE)
+- Object Storage endpoints (authenticated): `/api/objects/upload` (POST), `/api/carousel-images` (POST)
+- Authentication endpoints: `/api/login`, `/api/callback`, `/api/logout`, `/api/user`
 
 **Development Setup**:
 - Vite middleware in development for HMR and fast refresh
@@ -67,11 +85,20 @@ Preferred communication style: Simple, everyday language.
 
 **Data Validation**: Zod schemas for runtime type validation integrated with Drizzle ORM
 
+**Authentication & Security**:
+- Replit Auth (OpenID Connect) for admin authentication
+- Passport.js for authentication middleware
+- PostgreSQL-backed session storage with auto-table creation
+- Authentication middleware protecting all admin routes
+- Comprehensive returnTo path sanitization preventing open redirect attacks
+- Environment-conditional security (development vs production)
+
 **Storage Architecture**:
+- PostgreSQL database for persistent data storage
 - Interface-based storage abstraction (IStorage)
-- In-memory storage implementation for development (MemStorage)
-- Designed for easy migration to database-backed storage
-- Pre-populated with default carousel slide data
+- Database storage implementation with Drizzle ORM
+- Replit Object Storage integration for file uploads
+- Presigned URLs for secure direct-to-cloud uploads
 
 **Build Process**:
 - Vite for frontend bundling
@@ -106,9 +133,12 @@ Preferred communication style: Simple, everyday language.
 - Component variants using class-variance-authority
 
 **Image Assets**: 
-- Unsplash for stock photography (hero images, service illustrations)
+- Replit Object Storage for cloud-based image hosting
+- Uppy (@uppy/core, @uppy/dashboard, @uppy/react, @uppy/aws-s3) for file uploads
+- Presigned URL workflow for secure uploads
+- ACL-based access control for public/private images
+- Unsplash for stock photography (service illustrations)
 - Local asset management under attached_assets directory
-- Pre-generated placeholder images for consistent development experience
 
 **Form Management**:
 - React Hook Form for form state and validation
@@ -130,4 +160,9 @@ Preferred communication style: Simple, everyday language.
 
 **Date Handling**: date-fns for date formatting and manipulation
 
-**Session Management**: connect-pg-simple configured for PostgreSQL-backed sessions (architecture supports future authentication)
+**Authentication & Session**:
+- Passport.js with passport-local strategy adapter
+- OpenID Client for Replit Auth integration
+- connect-pg-simple for PostgreSQL session storage
+- Google Auth Library for token verification
+- Session-based authentication with secure cookies
