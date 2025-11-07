@@ -1,12 +1,10 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import Uppy from "@uppy/core";
-import Dashboard from "@uppy/react/lib/Dashboard";
+import DashboardModal from "@uppy/react/dashboard-modal";
 import AwsS3 from "@uppy/aws-s3";
 import type { UploadResult } from "@uppy/core";
 import { Button } from "@/components/ui/button";
-import "@uppy/core/dist/style.css";
-import "@uppy/dashboard/dist/style.css";
 
 interface ObjectUploaderProps {
   maxNumberOfFiles?: number;
@@ -66,32 +64,12 @@ export function ObjectUploader({
         {children}
       </Button>
 
-      {showModal && (
-        <div 
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
-          onClick={() => setShowModal(false)}
-        >
-          <div 
-            className="relative w-full max-w-3xl mx-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <Dashboard
-              uppy={uppy}
-              proudlyDisplayPoweredByUppy={false}
-              showProgressDetails={true}
-            />
-            <Button
-              onClick={() => setShowModal(false)}
-              className="absolute top-2 right-2"
-              variant="ghost"
-              size="icon"
-              data-testid="button-close-uploader"
-            >
-              ×
-            </Button>
-          </div>
-        </div>
-      )}
+      <DashboardModal
+        uppy={uppy}
+        open={showModal}
+        onRequestClose={() => setShowModal(false)}
+        proudlyDisplayPoweredByUppy={false}
+      />
     </>
   );
 }
