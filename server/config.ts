@@ -1,13 +1,6 @@
 export interface AppConfig {
   auth: {
-    provider: 'replit' | 'local' | 'authjs';
-    replitIssuerUrl?: string;
-    replId?: string;
-    authSecret?: string;
-    googleClientId?: string;
-    googleClientSecret?: string;
-    githubClientId?: string;
-    githubClientSecret?: string;
+    provider: 'local';
   };
   
   storage: {
@@ -33,17 +26,6 @@ export interface AppConfig {
   };
 }
 
-function detectAuthProvider(): AppConfig['auth']['provider'] {
-  if (process.env.REPL_ID && process.env.ISSUER_URL) {
-    return 'replit';
-  }
-  
-  if (process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET) {
-    return 'authjs';
-  }
-  
-  return 'local';
-}
 
 function detectStorageProvider(): AppConfig['storage']['provider'] {
   if (process.env.PUBLIC_OBJECT_SEARCH_PATHS && process.env.DEFAULT_OBJECT_STORAGE_BUCKET_ID) {
@@ -70,22 +52,11 @@ export function getConfig(): AppConfig {
     );
   }
   
-  const authProvider = (process.env.AUTH_PROVIDER as AppConfig['auth']['provider']) || detectAuthProvider();
   const storageProvider = (process.env.STORAGE_PROVIDER as AppConfig['storage']['provider']) || detectStorageProvider();
-  
-  console.log('[CONFIG] Auth provider:', authProvider);
-  console.log('[CONFIG] Storage provider:', storageProvider);
   
   return {
     auth: {
-      provider: authProvider,
-      replitIssuerUrl: process.env.ISSUER_URL,
-      replId: process.env.REPL_ID,
-      authSecret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET,
-      googleClientId: process.env.GOOGLE_CLIENT_ID,
-      googleClientSecret: process.env.GOOGLE_CLIENT_SECRET,
-      githubClientId: process.env.GITHUB_CLIENT_ID,
-      githubClientSecret: process.env.GITHUB_CLIENT_SECRET,
+      provider: 'local',
     },
     
     storage: {
