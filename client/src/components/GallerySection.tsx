@@ -33,13 +33,11 @@ export default function GallerySection() {
                 Explore our projects and success stories
               </p>
             </div>
-            <Link href="/gallery">
-              <a data-testid="link-view-gallery">
-                <Button variant="outline" className="gap-2 hover-elevate hidden sm:flex">
-                  View Gallery
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </a>
+            <Link href="/gallery" data-testid="link-view-gallery">
+              <Button variant="outline" className="gap-2 hover-elevate hidden sm:flex">
+                View Gallery
+                <ArrowRight className="h-4 w-4" />
+              </Button>
             </Link>
           </div>
 
@@ -61,13 +59,11 @@ export default function GallerySection() {
           </div>
 
           <div className="mt-8 text-center sm:hidden">
-            <Link href="/gallery">
-              <a data-testid="link-view-gallery-mobile">
-                <Button variant="outline" className="gap-2 hover-elevate">
-                  View Gallery
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </a>
+            <Link href="/gallery" data-testid="link-view-gallery-mobile">
+              <Button variant="outline" className="gap-2 hover-elevate">
+                View Gallery
+                <ArrowRight className="h-4 w-4" />
+              </Button>
             </Link>
           </div>
         </div>

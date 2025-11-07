@@ -1,6 +1,6 @@
 import { Link } from "wouter";
-import { Mail, Phone, MapPin } from "lucide-react";
-import { SiLinkedin, SiTwitter, SiFacebook } from "react-icons/si";
+import { Mail, Phone, MapPin, Twitter } from "lucide-react";
+import { SiLinkedin, SiFacebook } from "react-icons/si";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -24,7 +24,7 @@ export default function Footer() {
                 <SiLinkedin className="h-4 w-4" />
               </Button>
               <Button variant="ghost" size="icon" className="hover-elevate" data-testid="button-social-twitter">
-                <SiTwitter className="h-4 w-4" />
+                <Twitter className="h-4 w-4" />
               </Button>
               <Button variant="ghost" size="icon" className="hover-elevate" data-testid="button-social-facebook">
                 <SiFacebook className="h-4 w-4" />
@@ -35,20 +35,20 @@ export default function Footer() {
           <div>
             <h3 className="font-semibold mb-4">Services</h3>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><Link href="/"><a className="hover:text-foreground transition-colors" data-testid="link-iso-certification">ISO Certification</a></Link></li>
-              <li><Link href="/"><a className="hover:text-foreground transition-colors" data-testid="link-quality-audit">Quality Audit</a></Link></li>
-              <li><Link href="/"><a className="hover:text-foreground transition-colors" data-testid="link-training">Training Programs</a></Link></li>
-              <li><Link href="/"><a className="hover:text-foreground transition-colors" data-testid="link-consulting">Consulting Services</a></Link></li>
+              <li><Link href="/" className="hover:text-foreground transition-colors" data-testid="link-iso-certification">ISO Certification</Link></li>
+              <li><Link href="/" className="hover:text-foreground transition-colors" data-testid="link-quality-audit">Quality Audit</Link></li>
+              <li><Link href="/" className="hover:text-foreground transition-colors" data-testid="link-training">Training Programs</Link></li>
+              <li><Link href="/" className="hover:text-foreground transition-colors" data-testid="link-consulting">Consulting Services</Link></li>
             </ul>
           </div>
 
           <div>
             <h3 className="font-semibold mb-4">Resources</h3>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><Link href="/blogs"><a className="hover:text-foreground transition-colors" data-testid="link-blog">Blog</a></Link></li>
-              <li><Link href="/gallery"><a className="hover:text-foreground transition-colors" data-testid="link-gallery">Gallery</a></Link></li>
-              <li><Link href="/"><a className="hover:text-foreground transition-colors" data-testid="link-case-studies">Case Studies</a></Link></li>
-              <li><Link href="/"><a className="hover:text-foreground transition-colors" data-testid="link-faq">FAQ</a></Link></li>
+              <li><Link href="/blogs" className="hover:text-foreground transition-colors" data-testid="link-blog">Blog</Link></li>
+              <li><Link href="/gallery" className="hover:text-foreground transition-colors" data-testid="link-gallery">Gallery</Link></li>
+              <li><Link href="/" className="hover:text-foreground transition-colors" data-testid="link-case-studies">Case Studies</Link></li>
+              <li><Link href="/" className="hover:text-foreground transition-colors" data-testid="link-faq">FAQ</Link></li>
             </ul>
           </div>
 
@@ -77,8 +77,8 @@ export default function Footer() {
               © 2025 PS Quality Certifications. All rights reserved.
             </p>
             <div className="flex gap-6 text-sm text-muted-foreground">
-              <Link href="/"><a className="hover:text-foreground transition-colors" data-testid="link-privacy">Privacy Policy</a></Link>
-              <Link href="/"><a className="hover:text-foreground transition-colors" data-testid="link-terms">Terms of Service</a></Link>
+              <Link href="/" className="hover:text-foreground transition-colors" data-testid="link-privacy">Privacy Policy</Link>
+              <Link href="/" className="hover:text-foreground transition-colors" data-testid="link-terms">Terms of Service</Link>
             </div>
           </div>
         </div>

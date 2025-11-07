@@ -21,31 +21,27 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto flex h-16 items-center justify-between px-6">
-        <Link href="/">
-          <a className="flex items-center space-x-2" data-testid="link-home">
-            <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground font-bold text-sm">
-                PS
-              </div>
-              <span className="font-semibold text-lg tracking-tight">
-                Quality Certifications
-              </span>
+        <Link href="/" className="flex items-center space-x-2" data-testid="link-home">
+          <div className="flex items-center gap-2">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground font-bold text-sm">
+              PS
             </div>
-          </a>
+            <span className="font-semibold text-lg tracking-tight">
+              Quality Certifications
+            </span>
+          </div>
         </Link>
 
         <nav className="hidden md:flex items-center gap-1">
           {navLinks.map((link) => (
-            <Link key={link.href} href={link.href}>
-              <a data-testid={`link-${link.label.toLowerCase()}`}>
-                <Button
-                  variant={isActive(link.href) ? "secondary" : "ghost"}
-                  size="sm"
-                  className="hover-elevate"
-                >
-                  {link.label}
-                </Button>
-              </a>
+            <Link key={link.href} href={link.href} data-testid={`link-${link.label.toLowerCase()}`}>
+              <Button
+                variant={isActive(link.href) ? "secondary" : "ghost"}
+                size="sm"
+                className="hover-elevate"
+              >
+                {link.label}
+              </Button>
             </Link>
           ))}
         </nav>
@@ -81,18 +77,18 @@ export default function Header() {
         <div className="md:hidden border-t bg-background p-4">
           <nav className="flex flex-col gap-2">
             {navLinks.map((link) => (
-              <Link key={link.href} href={link.href}>
-                <a
-                  onClick={() => setMobileMenuOpen(false)}
-                  data-testid={`link-mobile-${link.label.toLowerCase()}`}
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setMobileMenuOpen(false)}
+                data-testid={`link-mobile-${link.label.toLowerCase()}`}
+              >
+                <Button
+                  variant={isActive(link.href) ? "secondary" : "ghost"}
+                  className="w-full justify-start hover-elevate"
                 >
-                  <Button
-                    variant={isActive(link.href) ? "secondary" : "ghost"}
-                    className="w-full justify-start hover-elevate"
-                  >
-                    {link.label}
-                  </Button>
-                </a>
+                  {link.label}
+                </Button>
               </Link>
             ))}
           </nav>

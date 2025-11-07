@@ -49,13 +49,11 @@ export default function BlogsSection() {
               Stay updated with quality management trends and tips
             </p>
           </div>
-          <Link href="/blogs">
-            <a data-testid="link-view-all-blogs">
-              <Button variant="outline" className="gap-2 hover-elevate hidden sm:flex">
-                View All Posts
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-            </a>
+          <Link href="/blogs" data-testid="link-view-all-blogs">
+            <Button variant="outline" className="gap-2 hover-elevate hidden sm:flex">
+              View All Posts
+              <ArrowRight className="h-4 w-4" />
+            </Button>
           </Link>
         </div>
 
@@ -66,13 +64,11 @@ export default function BlogsSection() {
         </div>
 
         <div className="mt-8 text-center sm:hidden">
-          <Link href="/blogs">
-            <a data-testid="link-view-all-blogs-mobile">
-              <Button variant="outline" className="gap-2 hover-elevate">
-                View All Posts
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-            </a>
+          <Link href="/blogs" data-testid="link-view-all-blogs-mobile">
+            <Button variant="outline" className="gap-2 hover-elevate">
+              View All Posts
+              <ArrowRight className="h-4 w-4" />
+            </Button>
           </Link>
         </div>
       </div>
