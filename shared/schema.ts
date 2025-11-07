@@ -43,3 +43,22 @@ export const insertCarouselSlideSchema = createInsertSchema(carouselSlides).omit
 
 export type InsertCarouselSlide = z.infer<typeof insertCarouselSlideSchema>;
 export type CarouselSlide = typeof carouselSlides.$inferSelect;
+
+export const services = pgTable("services", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  category: varchar("category").notNull(),
+  icon: varchar("icon").notNull().default("shield"),
+  order: integer("order").notNull().default(0),
+  active: boolean("active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertServiceSchema = createInsertSchema(services).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertService = z.infer<typeof insertServiceSchema>;
+export type Service = typeof services.$inferSelect;

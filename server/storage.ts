@@ -1,6 +1,7 @@
-import { type User, type UpsertUser, type CarouselSlide, type InsertCarouselSlide, users } from "@shared/schema";
+import { type User, type UpsertUser, type CarouselSlide, type InsertCarouselSlide, type Service, type InsertService, users, services } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
+import { eq } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -13,6 +14,14 @@ export interface IStorage {
   createCarouselSlide(slide: InsertCarouselSlide): Promise<CarouselSlide>;
   updateCarouselSlide(id: string, slide: Partial<InsertCarouselSlide>): Promise<CarouselSlide | undefined>;
   deleteCarouselSlide(id: string): Promise<boolean>;
+  
+  getAllServices(): Promise<Service[]>;
+  getActiveServices(): Promise<Service[]>;
+  getServicesByCategory(category: string): Promise<Service[]>;
+  getService(id: string): Promise<Service | undefined>;
+  createService(service: InsertService): Promise<Service>;
+  updateService(id: string, service: Partial<InsertService>): Promise<Service | undefined>;
+  deleteService(id: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -105,6 +114,73 @@ export class MemStorage implements IStorage {
 
   async deleteCarouselSlide(id: string): Promise<boolean> {
     return this.carouselSlides.delete(id);
+  }
+
+  async getAllServices(): Promise<Service[]> {
+    try {
+      return await db.select().from(services).orderBy(services.order);
+    } catch (error) {
+      console.error('Error fetching services from database:', error);
+      return [];
+    }
+  }
+
+  async getActiveServices(): Promise<Service[]> {
+    try {
+      return await db.select().from(services).where(eq(services.active, true)).orderBy(services.order);
+    } catch (error) {
+      console.error('Error fetching active services:', error);
+      return [];
+    }
+  }
+
+  async getServicesByCategory(category: string): Promise<Service[]> {
+    try {
+      return await db.select().from(services).where(eq(services.category, category)).orderBy(services.order);
+    } catch (error) {
+      console.error('Error fetching services by category:', error);
+      return [];
+    }
+  }
+
+  async getService(id: string): Promise<Service | undefined> {
+    try {
+      const result = await db.select().from(services).where(eq(services.id, id)).limit(1);
+      return result[0];
+    } catch (error) {
+      console.error('Error fetching service:', error);
+      return undefined;
+    }
+  }
+
+  async createService(insertService: InsertService): Promise<Service> {
+    try {
+      const result = await db.insert(services).values(insertService).returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error creating service:', error);
+      throw error;
+    }
+  }
+
+  async updateService(id: string, updates: Partial<InsertService>): Promise<Service | undefined> {
+    try {
+      const result = await db.update(services).set(updates).where(eq(services.id, id)).returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error updating service:', error);
+      return undefined;
+    }
+  }
+
+  async deleteService(id: string): Promise<boolean> {
+    try {
+      await db.delete(services).where(eq(services.id, id));
+      return true;
+    } catch (error) {
+      console.error('Error deleting service:', error);
+      return false;
+    }
   }
 }
 
