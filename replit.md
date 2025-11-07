@@ -1,0 +1,133 @@
+# PS Quality Certifications Website
+
+## Overview
+
+PS Quality Certifications is a professional quality management and ISO certification services website. The application features a public-facing marketing site with a dynamic hero carousel, showcasing services, blog content, and gallery images, alongside an admin panel for complete content management. Built with a modern React frontend and Express backend, the site emphasizes trust, professionalism, and content clarity while maintaining dual-mode design—polished public pages and streamlined admin functionality.
+
+## Recent Changes (November 2025)
+
+### Hero Carousel Feature
+- Converted static hero section into a dynamic auto-playing carousel
+- Admin interface for managing multiple hero slides (create, edit, delete, reorder)
+- Carousel supports multiple background images with custom titles and subtitles
+- Auto-play functionality with 5-second intervals
+- Navigation controls (previous/next buttons and dot indicators)
+- Active/inactive slide toggle for controlling visibility
+- Database-backed storage with PostgreSQL integration
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+
+**Framework**: React 18 with TypeScript using Vite as the build tool
+
+**UI Component System**: shadcn/ui components built on Radix UI primitives, providing accessible and composable interface elements with consistent styling
+
+**Styling Approach**: 
+- Tailwind CSS for utility-first styling with custom design tokens
+- CSS variables for theming (light/dark mode support)
+- Custom color system with HSL values for consistent brand colors
+- Typography using Inter font from Google Fonts
+- Responsive design with mobile-first breakpoints
+
+**State Management**:
+- React Query (@tanstack/react-query) for server state management and API data fetching
+- Local component state with React hooks
+- Context API for theme management (light/dark mode toggle)
+
+**Routing**: 
+- Wouter for lightweight client-side routing
+- Separate route groups for public pages and admin panel
+- Layout components for consistent page structure
+
+**Key Design Patterns**:
+- Component composition using Radix UI Slot pattern
+- Custom hooks for reusable logic (use-toast, use-mobile)
+- Separation of concerns with dedicated page and component directories
+- Example components for development reference
+
+### Backend Architecture
+
+**Runtime**: Node.js with Express.js framework
+
+**Language**: TypeScript with ESM modules
+
+**API Design**: RESTful endpoints with conventional HTTP methods
+- Public endpoints: `/api/carousel-slides` (GET)
+- Admin endpoints: `/api/admin/carousel-slides` (GET, POST, PUT, DELETE)
+
+**Development Setup**:
+- Vite middleware in development for HMR and fast refresh
+- Custom logging middleware for API request tracking
+- Static file serving for production builds
+
+**Data Validation**: Zod schemas for runtime type validation integrated with Drizzle ORM
+
+**Storage Architecture**:
+- Interface-based storage abstraction (IStorage)
+- In-memory storage implementation for development (MemStorage)
+- Designed for easy migration to database-backed storage
+- Pre-populated with default carousel slide data
+
+**Build Process**:
+- Vite for frontend bundling
+- esbuild for backend bundling with platform-specific optimizations
+- Separate build outputs (dist/public for frontend, dist for backend)
+
+### Data Storage
+
+**ORM**: Drizzle ORM configured for PostgreSQL with Neon serverless driver
+
+**Database Schema**:
+- `users` table: Authentication with username/password (UUID primary keys)
+- `carousel_slides` table: Homepage hero carousel management with ordering, active status, and rich content fields
+
+**Schema Features**:
+- Generated UUIDs for primary keys using PostgreSQL's gen_random_uuid()
+- Type-safe schema definitions with drizzle-zod integration
+- Separate insert and select type inference for type safety
+
+**Migration Strategy**: Drizzle Kit for schema migrations with push-based deployment
+
+**Connection Management**:
+- Neon serverless connection pooling with WebSocket support
+- Environment-based configuration (DATABASE_URL)
+- Connection pooling for production performance
+
+### External Dependencies
+
+**UI Component Library**: 
+- Radix UI primitives for accessible, unstyled components
+- shadcn/ui configuration for pre-styled components
+- Component variants using class-variance-authority
+
+**Image Assets**: 
+- Unsplash for stock photography (hero images, service illustrations)
+- Local asset management under attached_assets directory
+- Pre-generated placeholder images for consistent development experience
+
+**Form Management**:
+- React Hook Form for form state and validation
+- @hookform/resolvers for Zod schema integration
+- Type-safe form handling with TypeScript
+
+**Development Tools**:
+- Replit-specific plugins for development experience (runtime error overlay, cartographer, dev banner)
+- PostCSS with Tailwind and Autoprefixer for CSS processing
+- TypeScript strict mode for compile-time safety
+
+**Carousel/Animation**:
+- Embla Carousel for touch-friendly carousels with autoplay support
+- Smooth animations using Tailwind transition utilities
+
+**Icons**: 
+- Lucide React for consistent iconography
+- React Icons for social media icons
+
+**Date Handling**: date-fns for date formatting and manipulation
+
+**Session Management**: connect-pg-simple configured for PostgreSQL-backed sessions (architecture supports future authentication)
