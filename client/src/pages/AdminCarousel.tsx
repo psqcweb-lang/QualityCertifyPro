@@ -7,9 +7,11 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Pencil, Trash2, GripVertical } from "lucide-react";
+import { Plus, Pencil, Trash2, GripVertical, Upload } from "lucide-react";
 import type { CarouselSlide, InsertCarouselSlide } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { ObjectUploader } from "@/components/ObjectUploader";
+import type { UploadResult } from "@uppy/core";
 import {
   Dialog,
   DialogContent,
@@ -272,18 +274,58 @@ export default function AdminCarousel() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="image">Image URL</Label>
-              <Input
-                id="image"
-                value={formData.image}
-                onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-                placeholder="https://example.com/image.jpg"
-                required
-                data-testid="input-image"
-              />
-              <p className="text-xs text-muted-foreground">
-                Enter the URL of the background image
-              </p>
+              <Label>Background Image</Label>
+              <div className="flex flex-col gap-2">
+                {formData.image && (
+                  <div className="relative w-full h-32 rounded-md overflow-hidden border">
+                    <img
+                      src={formData.image}
+                      alt="Preview"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                )}
+                <ObjectUploader
+                  maxNumberOfFiles={1}
+                  maxFileSize={10485760}
+                  allowedFileTypes={['image/*']}
+                  onGetUploadParameters={async () => {
+                    const response = await fetch('/api/objects/upload', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                    });
+                    const data = await response.json();
+                    return {
+                      method: 'PUT' as const,
+                      url: data.uploadURL,
+                    };
+                  }}
+                  onComplete={async (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+                    if (result.successful && result.successful.length > 0) {
+                      const uploadURL = result.successful[0].uploadURL;
+                      const response = await fetch('/api/carousel-images', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ imageURL: uploadURL }),
+                      });
+                      const data = await response.json();
+                      setFormData({ ...formData, image: data.objectPath });
+                      toast({
+                        title: "Success",
+                        description: "Image uploaded successfully",
+                      });
+                    }
+                  }}
+                  buttonVariant="outline"
+                  buttonClassName="w-full"
+                >
+                  <Upload className="h-4 w-4 mr-2" />
+                  {formData.image ? "Replace Image" : "Upload Image"}
+                </ObjectUploader>
+                <p className="text-xs text-muted-foreground">
+                  Upload a background image (max 10MB, JPG/PNG recommended)
+                </p>
+              </div>
             </div>
 
             <div className="space-y-2">
