@@ -1,259 +1,165 @@
 # Authentication Implementation Guide
 
-The application uses a provider-based authentication system that makes it easy to swap between different authentication methods.
+This application uses **local username/password authentication** with session-based login.
 
-## Current Implementation
+## Overview
 
-### On Replit
-The application uses **Replit Auth** (OpenID Connect) which is automatically configured and works out of the box.
+The authentication system is simplified and production-ready for deployments where you manage your own user accounts:
 
-### On Other Platforms
-The application falls back to a **basic local auth provider** which is NOT production-ready. For production deployments, you should implement one of the recommended solutions below.
+- **Provider**: Local authentication with bcrypt-hashed passwords
+- **Session Storage**: PostgreSQL-backed session store
+- **Login Form**: Built-in login page at `/login`
+- **Default Admin**: Username `admin`, Password `admin123`
 
-## Recommended Authentication Solutions
+## How It Works
 
-### Option 1: Remove Authentication (Internal Tools Only)
+1. Users visit `/login` and enter their username and password
+2. Backend validates credentials against the database (bcrypt password comparison)
+3. On successful login, a session is created and stored in PostgreSQL
+4. Admin routes check for valid sessions and redirect to `/login` if not authenticated
+5. Sessions persist across page reloads until logout or expiration
 
-If your application is only for internal use or will be deployed in a private network:
+## Default Admin User
 
-1. Remove or comment out authentication middleware from protected routes in `server/routes.ts`:
-   ```typescript
-   // Before:
-   app.get("/api/admin/carousel-slides", (req, res, next) => authProvider.ensureAuthenticated(req, res, next), async (req, res) => {
-   
-   // After:
-   app.get("/api/admin/carousel-slides", async (req, res) => {
-   ```
+The application includes a default admin user:
 
-2. Remove the login check from `client/src/pages/AdminLayout.tsx`
-
-**Warning**: Only do this for applications that are not publicly accessible.
-
----
-
-### Option 2: Implement Auth.js (Recommended)
-
-[Auth.js](https://authjs.dev/) (formerly NextAuth.js) is a comprehensive authentication library that supports:
-- OAuth providers (Google, GitHub, Facebook, etc.)
-- Email/password authentication
-- Magic links
-- Session management
-
-**Implementation Steps**:
-
-1. Install Auth.js:
-   ```bash
-   npm install next-auth @auth/core
-   ```
-
-2. Create a new auth provider in `server/providers/implementations/authjs-provider.ts`:
-   ```typescript
-   import { BaseAuthProvider } from "../auth";
-   import type { Express, Request, Response, NextFunction } from "express";
-   import { Auth } from "@auth/core";
-   import Google from "@auth/core/providers/google";
-   
-   export class AuthJsProvider extends BaseAuthProvider {
-     async initialize(app: Express): Promise<void> {
-       // Setup Auth.js with your providers
-       // See: https://authjs.dev/getting-started
-     }
-     
-     // Implement required methods...
-   }
-   ```
-
-3. Update `server/providers/factory.ts`:
-   ```typescript
-   case 'authjs':
-     return new AuthJsProvider();
-   ```
-
-4. Set environment variables:
-   ```bash
-   AUTH_PROVIDER=authjs
-   NEXTAUTH_SECRET=your-secret-key
-   GOOGLE_CLIENT_ID=your-client-id
-   GOOGLE_CLIENT_SECRET=your-client-secret
-   ```
-
-**Resources**:
-- [Auth.js Documentation](https://authjs.dev/)
-- [Auth.js Express Guide](https://authjs.dev/reference/express)
-
----
-
-### Option 3: Auth0
-
-[Auth0](https://auth0.com/) is a managed authentication service that handles everything for you.
-
-**Implementation Steps**:
-
-1. Create an Auth0 account and application
-2. Install Auth0 SDK:
-   ```bash
-   npm install express-openid-connect
-   ```
-
-3. Create an Auth0 provider similar to the Replit Auth provider:
-   ```typescript
-   import { BaseAuthProvider } from "../auth";
-   import { auth } from "express-openid-connect";
-   
-   export class Auth0Provider extends BaseAuthProvider {
-     async initialize(app: Express): Promise<void> {
-       app.use(auth({
-         authRequired: false,
-         auth0Logout: true,
-         secret: process.env.AUTH0_SECRET,
-         baseURL: process.env.BASE_URL,
-         clientID: process.env.AUTH0_CLIENT_ID,
-         issuerBaseURL: process.env.AUTH0_DOMAIN,
-       }));
-     }
-     
-     // Implement required methods...
-   }
-   ```
-
-4. Set environment variables:
-   ```bash
-   AUTH_PROVIDER=auth0
-   AUTH0_SECRET=your-secret
-   AUTH0_CLIENT_ID=your-client-id
-   AUTH0_DOMAIN=https://your-tenant.auth0.com
-   BASE_URL=https://your-app.com
-   ```
-
-**Resources**:
-- [Auth0 Quickstart](https://auth0.com/docs/quickstart/webapp/nodejs)
-
----
-
-### Option 4: Clerk
-
-[Clerk](https://clerk.com/) is another managed authentication service with great developer experience.
-
-**Implementation Steps**:
-
-1. Create a Clerk account and application
-2. Install Clerk SDK:
-   ```bash
-   npm install @clerk/clerk-sdk-node @clerk/clerk-react
-   ```
-
-3. Implement Clerk provider and middleware
-4. Set environment variables as per Clerk documentation
-
-**Resources**:
-- [Clerk Documentation](https://clerk.com/docs)
-
----
-
-### Option 5: Supabase Auth
-
-If you're using Supabase for your database, you can also use Supabase Auth.
-
-**Implementation Steps**:
-
-1. Install Supabase client:
-   ```bash
-   npm install @supabase/supabase-js
-   ```
-
-2. Create a Supabase auth provider
-3. Use Supabase Auth UI for frontend
-
-**Resources**:
-- [Supabase Auth Documentation](https://supabase.com/docs/guides/auth)
-
----
-
-## Local Auth Provider (Development Only)
-
-The built-in `LocalAuthProvider` is a minimal session-based authentication system for development and testing purposes only.
-
-**Limitations**:
-- No frontend login form included
-- No password reset functionality
-- No user registration flow
-- Not suitable for production use
-
-**When to use**:
-- Local development
-- Testing authentication flows
-- Proof of concept
-
-**What you need to implement**:
-1. A login form in the frontend
-2. POST endpoint for credentials
-3. User registration system
-4. Password reset flow
-
-**Example login form** (you would need to create this):
-```typescript
-// client/src/pages/Login.tsx
-function Login() {
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const response = await fetch('/api/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        username: e.target.username.value,
-        password: e.target.password.value,
-      }),
-    });
-    const data = await response.json();
-    if (data.success) {
-      window.location.href = data.returnTo || '/admin';
-    }
-  };
-  
-  return (
-    <form onSubmit={handleSubmit}>
-      <input name="username" type="text" placeholder="Username" />
-      <input name="password" type="password" placeholder="Password" />
-      <button type="submit">Login</button>
-    </form>
-  );
-}
+```
+Username: admin
+Password: admin123
 ```
 
----
+**Important**: Change the default password immediately after deployment!
 
-## Implementation Checklist
+## Creating Additional Users
 
-When implementing a new authentication provider:
+To create new admin users, run the included script:
 
-- [ ] Create provider class implementing `AuthProvider` interface
-- [ ] Add provider to factory in `server/providers/factory.ts`
-- [ ] Update frontend to work with new auth flow
-- [ ] Add environment variables to `.env.example`
-- [ ] Update `DEPLOYMENT.md` with instructions
-- [ ] Test login flow end-to-end
-- [ ] Test logout functionality
-- [ ] Test protected routes
-- [ ] Verify session persistence
+```bash
+npm run create-admin
+```
 
----
+Or manually insert into the database:
+
+```sql
+INSERT INTO users (id, username, password)
+VALUES (
+  gen_random_uuid(),
+  'your-username',
+  '$2b$10$hashed_password_here'
+);
+```
+
+To generate a bcrypt hash for a password:
+
+```bash
+node -e "const bcrypt = require('bcrypt'); bcrypt.hash('your-password', 10).then(console.log)"
+```
+
+## File Structure
+
+```
+server/
+├── providers/
+│   ├── auth.ts                              # AuthProvider interface
+│   ├── factory.ts                           # Creates LocalAuthProvider instance
+│   └── implementations/
+│       └── local-auth.ts                    # Local authentication implementation
+├── config.ts                                # Always uses 'local' provider
+└── routes.ts                                # Protected routes with ensureAuthenticated
+
+client/src/pages/
+└── Login.tsx                                # Login form UI
+```
+
+## Authentication Flow
+
+### Login Flow
+
+1. User submits credentials via `/login` form
+2. Frontend POSTs to `/api/login` with `{ username, password }`
+3. Backend validates credentials using `LocalAuthProvider.login()`
+4. On success, Passport creates session and returns `{ success: true, returnTo: "/admin" }`
+5. Frontend redirects to admin dashboard
+6. Session cookie persists authentication
+
+### Protected Routes
+
+All admin routes use `ensureAuthenticated` middleware:
+
+```typescript
+app.get(
+  "/api/admin/carousel-slides",
+  (req, res, next) => authProvider.ensureAuthenticated(req, res, next),
+  async (req, res) => {
+    // Only authenticated users can access this
+  }
+);
+```
+
+### Logout Flow
+
+1. User clicks logout button
+2. Frontend POSTs to `/api/logout`
+3. Backend destroys session
+4. Frontend redirects to login page
+
+## Security Features
+
+- **Bcrypt Password Hashing**: All passwords are hashed with bcrypt (10 rounds)
+- **Session Secret Validation**: Prevents weak session secrets in production
+- **PostgreSQL Session Store**: Sessions persist across server restarts
+- **Secure Cookies**: Automatically enabled in production environments
+- **CSRF Protection**: Consider adding for production deployments
+
+## Environment Variables
+
+```bash
+# Required
+DATABASE_URL=postgresql://...
+SESSION_SECRET=your-random-secret-key
+
+# Auto-configured (no action needed)
+# The app always uses local authentication
+```
 
 ## Testing Authentication
 
-After implementing authentication:
+After deployment, verify:
 
-1. Test login flow
-2. Test logout flow
-3. Test accessing protected routes while not logged in (should redirect/deny)
-4. Test accessing protected routes while logged in (should succeed)
-5. Test session persistence (refresh page, should stay logged in)
-6. Test session expiration
+1. ✅ Can access `/login` page
+2. ✅ Can log in with `admin` / `admin123`
+3. ✅ Redirects to `/admin` after successful login
+4. ✅ Can access admin routes when logged in
+5. ✅ Redirects to `/login` when accessing admin routes while logged out
+6. ✅ Session persists after page refresh
+7. ✅ Can log out successfully
 
----
+## Troubleshooting
 
-## Need Help?
+### "Invalid credentials" error
 
-- Check the existing provider implementations in `server/providers/implementations/`
-- Review the `AuthProvider` interface in `server/providers/auth.ts`
-- Look at how routes are protected in `server/routes.ts`
-- Consult the documentation for your chosen authentication service
+- Verify username and password are correct
+- Check that the user exists in the database: `SELECT * FROM users;`
+- Ensure password is bcrypt-hashed
+
+### Session not persisting
+
+- Verify `SESSION_SECRET` is set in environment
+- Check that the `session` table exists in PostgreSQL
+- Ensure cookies are enabled in browser
+
+### Redirects to login immediately after login
+
+- Check browser console for errors
+- Verify session middleware is configured correctly
+- Ensure DATABASE_URL is valid
+
+## Extending Authentication
+
+The architecture uses an `AuthProvider` interface for future extensibility. To add other authentication methods (OAuth, SAML, etc.):
+
+1. Create a new provider implementing `AuthProvider` interface
+2. Update `createAuthProvider()` in `server/providers/factory.ts`
+3. Update configuration in `server/config.ts`
+
+The interface is designed to be simple but extensible.

@@ -30,30 +30,18 @@ export class LocalAuthProvider extends BaseAuthProvider {
     passport.use(
       new LocalStrategy(async (username, password, done) => {
         try {
-          console.log('[LOCAL-AUTH] Login attempt:', { username });
           const users = await storage.getAllUsers();
-          console.log('[LOCAL-AUTH] Found users:', users.length);
           const user = users.find(u => u.email === username || u.username === username);
           
-          if (!user) {
-            console.log('[LOCAL-AUTH] User not found');
-            return done(null, false, { message: "Invalid credentials" });
-          }
-          
-          console.log('[LOCAL-AUTH] User found:', { id: user.id, username: user.username, hasPassword: !!user.password });
-          
-          if (!user.password) {
-            console.log('[LOCAL-AUTH] User has no password');
+          if (!user || !user.password) {
             return done(null, false, { message: "Invalid credentials" });
           }
 
           const isValid = await bcrypt.compare(password, user.password);
-          console.log('[LOCAL-AUTH] Password valid:', isValid);
           if (!isValid) {
             return done(null, false, { message: "Invalid credentials" });
           }
 
-          console.log('[LOCAL-AUTH] Login successful');
           return done(null, {
             id: user.id,
             email: user.email,
@@ -62,7 +50,7 @@ export class LocalAuthProvider extends BaseAuthProvider {
             lastName: user.lastName,
           });
         } catch (error) {
-          console.error('[LOCAL-AUTH] Error:', error);
+          console.error('Authentication error:', error);
           return done(error);
         }
       })
