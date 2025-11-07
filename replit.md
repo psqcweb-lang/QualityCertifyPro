@@ -8,7 +8,15 @@ PS Quality Certifications is a professional quality management and ISO certifica
 
 ## Recent Changes (November 2025)
 
-### Authentication Simplification (Latest)
+### Two-Layer Header Design (Latest)
+- Implemented two-layer header structure similar to reference website
+- Top bar with contact information (phone, email) and social media links (Facebook, LinkedIn)
+- Main navigation bar with logo, navigation links, and Services dropdown menu
+- Services dropdown featuring ISO certifications (9001, 14001, 45001, 27001) and accreditation advisory (NAAC, NBA)
+- Fully responsive design with mobile-optimized menu and expandable services submenu
+- Sticky header that remains visible during scrolling
+
+### Authentication Simplification
 - Simplified to **local authentication only** with username/password
 - Removed Replit Auth provider and all platform-specific detection logic
 - Hard-wired LocalAuthProvider for straightforward deployment anywhere
@@ -52,7 +60,7 @@ Preferred communication style: Simple, everyday language.
 
 **Framework**: React 18 with TypeScript using Vite as the build tool
 
-**UI Component System**: shadcn/ui components built on Radix UI primitives, providing accessible and composable interface elements with consistent styling
+**UI Component System**: shadcn/ui components built on Radix UI primitives, providing accessible and composable interface elements with consistent styling. Includes dropdown menus for navigation with hierarchical service listings
 
 **Styling Approach**: 
 - Tailwind CSS for utility-first styling with custom design tokens
