@@ -8,12 +8,19 @@ PS Quality Certifications is a professional quality management and ISO certifica
 
 ## Recent Changes (November 2025)
 
-### Two-Layer Header Design (Latest)
+### Services Management System (Latest)
+- Database schema for services with categories (iso-certification, accreditation, consulting)
+- Complete CRUD operations in admin panel (/admin/services)
+- Public services page displaying active services grouped by category (/services)
+- Sample data includes 6 services across ISO Certifications and Accreditation Advisory
+- Navigation updated with Services link in main menu
+- Simplified header removing services dropdown (services now accessible via main nav)
+
+### Two-Layer Header Design
 - Implemented two-layer header structure similar to reference website
 - Top bar with contact information (phone, email) and social media links (Facebook, LinkedIn)
-- Main navigation bar with logo, navigation links, and Services dropdown menu
-- Services dropdown featuring ISO certifications (9001, 14001, 45001, 27001) and accreditation advisory (NAAC, NBA)
-- Fully responsive design with mobile-optimized menu and expandable services submenu
+- Main navigation bar with logo, navigation links, and Services link
+- Fully responsive design with mobile-optimized menu
 - Sticky header that remains visible during scrolling
 
 ### Authentication Simplification
