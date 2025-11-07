@@ -36,14 +36,9 @@ export default function Login() {
       const response = await apiRequest("POST", "/api/login", values);
       
       if (response.success) {
-        toast({
-          title: "Success",
-          description: "You have been logged in successfully",
-        });
-        
         const urlParams = new URLSearchParams(window.location.search);
         const returnTo = urlParams.get('returnTo') || response.returnTo || '/admin';
-        setLocation(returnTo);
+        window.location.href = returnTo;
       }
     } catch (error: any) {
       toast({
@@ -51,7 +46,6 @@ export default function Login() {
         description: error.message || "Invalid username or password",
         variant: "destructive",
       });
-    } finally {
       setIsLoading(false);
     }
   };
