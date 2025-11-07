@@ -78,7 +78,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       });
       setTimeout(() => {
         const returnTo = encodeURIComponent(window.location.pathname);
-        window.location.href = `/api/login?returnTo=${returnTo}`;
+        window.location.href = `/login?returnTo=${returnTo}`;
       }, 500);
     }
   }, [isAuthenticated, isLoading, toast]);

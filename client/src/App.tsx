@@ -9,6 +9,7 @@ import Footer from "@/components/Footer";
 import HomePage from "@/pages/HomePage";
 import BlogsPage from "@/pages/BlogsPage";
 import GalleryPage from "@/pages/GalleryPage";
+import Login from "@/pages/Login";
 import AdminLayout from "@/pages/AdminLayout";
 import AdminDashboard from "@/pages/AdminDashboard";
 import AdminBlogs from "@/pages/AdminBlogs";
@@ -43,6 +44,9 @@ function Router() {
         <PublicLayout>
           <GalleryPage />
         </PublicLayout>
+      </Route>
+      <Route path="/login">
+        <Login />
       </Route>
       <Route path="/admin">
         <AdminLayout>

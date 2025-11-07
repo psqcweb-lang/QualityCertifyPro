@@ -4,9 +4,22 @@
 
 PS Quality Certifications is a professional quality management and ISO certification services website. The application features a public-facing marketing site with a dynamic hero carousel, showcasing services, blog content, and gallery images, alongside an admin panel for complete content management. Built with a modern React frontend and Express backend, the site emphasizes trust, professionalism, and content clarity while maintaining dual-mode design—polished public pages and streamlined admin functionality.
 
+**Platform Independence**: The application is architected to be platform-independent and can be deployed on any hosting platform (Vercel, AWS, DigitalOcean, Heroku, etc.) without tight coupling to Replit services. Authentication and storage are abstracted through provider interfaces, making it easy to swap implementations based on deployment environment.
+
 ## Recent Changes (November 2025)
 
-### Authentication & Security (Latest)
+### Platform Independence (Latest)
+- Abstracted authentication and storage into pluggable provider system
+- Automatic provider detection based on environment variables
+- Replit Auth provider for native Replit deployment
+- Local Auth provider for portable deployments (with login form)
+- Replit Storage provider for Replit Object Storage
+- S3 Storage provider for AWS S3 and compatible services (MinIO, DigitalOcean Spaces, etc.)
+- Centralized configuration system with clear error messages
+- Session secret validation preventing weak defaults in production
+- Comprehensive deployment documentation for multiple platforms
+
+### Authentication & Security
 - Implemented Replit Auth with OpenID Connect for admin authentication
 - Protected all admin routes with authentication middleware
 - Session management using PostgreSQL-backed storage with auto-table creation
@@ -59,6 +72,8 @@ Preferred communication style: Simple, everyday language.
 - Wouter for lightweight client-side routing
 - Separate route groups for public pages and admin panel
 - Layout components for consistent page structure
+- Login page with form for portable authentication
+- Protected admin routes with authentication guards
 
 **Key Design Patterns**:
 - Component composition using Radix UI Slot pattern
@@ -76,7 +91,11 @@ Preferred communication style: Simple, everyday language.
 - Public endpoints: `/api/carousel-slides` (GET)
 - Admin endpoints (authenticated): `/api/admin/carousel-slides` (GET, POST, PUT, DELETE)
 - Object Storage endpoints (authenticated): `/api/objects/upload` (POST), `/api/carousel-images` (POST)
-- Authentication endpoints: `/api/login`, `/api/callback`, `/api/logout`, `/api/user`
+- Authentication endpoints: 
+  - `/api/login` (GET for Replit Auth OIDC flow, POST for local auth with credentials)
+  - `/api/callback` (GET for OAuth callback)
+  - `/api/logout` (GET redirect, POST JSON response)
+  - `/api/user` (GET for authentication status)
 
 **Development Setup**:
 - Vite middleware in development for HMR and fast refresh
@@ -85,12 +104,28 @@ Preferred communication style: Simple, everyday language.
 
 **Data Validation**: Zod schemas for runtime type validation integrated with Drizzle ORM
 
+**Provider Architecture**:
+- Interface-based authentication and storage abstraction
+- Provider factory pattern for runtime provider selection
+- Auto-detection based on environment variables
+- Clear separation of concerns for platform independence
+
+**Authentication Providers**:
+- ReplitAuthProvider: OpenID Connect integration for Replit platform
+- LocalAuthProvider: Session-based authentication for portable deployments
+- Pluggable design allows adding Auth.js, Auth0, or custom providers
+
+**Storage Providers**:
+- ReplitStorageProvider: Integration with Replit Object Storage
+- S3StorageProvider: AWS S3 and compatible services (MinIO, DigitalOcean Spaces)
+- Presigned URLs for secure direct uploads
+
 **Authentication & Security**:
-- Replit Auth (OpenID Connect) for admin authentication
 - Passport.js for authentication middleware
 - PostgreSQL-backed session storage with auto-table creation
 - Authentication middleware protecting all admin routes
 - Comprehensive returnTo path sanitization preventing open redirect attacks
+- Session secret validation preventing weak defaults in production
 - Environment-conditional security (development vs production)
 
 **Storage Architecture**:
