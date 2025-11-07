@@ -13,6 +13,7 @@ import AdminLayout from "@/pages/AdminLayout";
 import AdminDashboard from "@/pages/AdminDashboard";
 import AdminBlogs from "@/pages/AdminBlogs";
 import AdminGallery from "@/pages/AdminGallery";
+import AdminCarousel from "@/pages/AdminCarousel";
 import NotFound from "@/pages/not-found";
 
 function PublicLayout({ children }: { children: React.ReactNode }) {
@@ -56,6 +57,11 @@ function Router() {
       <Route path="/admin/gallery">
         <AdminLayout>
           <AdminGallery />
+        </AdminLayout>
+      </Route>
+      <Route path="/admin/carousel">
+        <AdminLayout>
+          <AdminCarousel />
         </AdminLayout>
       </Route>
       <Route component={NotFound} />

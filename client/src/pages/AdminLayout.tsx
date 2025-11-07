@@ -11,7 +11,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { LayoutDashboard, FileText, Image, Home } from "lucide-react";
+import { LayoutDashboard, FileText, Image, Home, PlaySquare } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useTheme } from "@/components/ThemeProvider";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ import { Moon, Sun } from "lucide-react";
 
 const menuItems = [
   { title: "Dashboard", url: "/admin", icon: LayoutDashboard },
+  { title: "Hero Carousel", url: "/admin/carousel", icon: PlaySquare },
   { title: "Blog Posts", url: "/admin/blogs", icon: FileText },
   { title: "Gallery", url: "/admin/gallery", icon: Image },
   { title: "Back to Site", url: "/", icon: Home },
@@ -40,11 +41,9 @@ function AppSidebar() {
                 return (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton asChild isActive={isActive}>
-                      <Link href={item.url}>
-                        <a data-testid={`link-admin-${item.title.toLowerCase().replace(/\s+/g, '-')}`}>
-                          <Icon />
-                          <span>{item.title}</span>
-                        </a>
+                      <Link href={item.url} data-testid={`link-admin-${item.title.toLowerCase().replace(/\s+/g, '-')}`}>
+                        <Icon />
+                        <span>{item.title}</span>
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
