@@ -11,7 +11,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { LayoutDashboard, FileText, Image, Home, PlaySquare, LogOut } from "lucide-react";
+import { LayoutDashboard, FileText, Image, Home, PlaySquare, LogOut, Briefcase } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useTheme } from "@/components/ThemeProvider";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,7 @@ import { useToast } from "@/hooks/use-toast";
 const menuItems = [
   { title: "Dashboard", url: "/admin", icon: LayoutDashboard },
   { title: "Hero Carousel", url: "/admin/carousel", icon: PlaySquare },
+  { title: "Services", url: "/admin/services", icon: Briefcase },
   { title: "Blog Posts", url: "/admin/blogs", icon: FileText },
   { title: "Gallery", url: "/admin/gallery", icon: Image },
   { title: "Back to Site", url: "/", icon: Home },

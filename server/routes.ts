@@ -23,14 +23,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.get('/api/login', (req, res, next) => {
-    if (config.auth.provider === 'replit') {
-      authProvider.handleLogin(req, res, next);
-    } else {
-      res.status(405).json({ 
-        error: 'Method not allowed',
-        message: 'Please POST credentials to /api/login or visit /login page'
-      });
-    }
+    res.status(405).json({ 
+      error: 'Method not allowed',
+      message: 'Please POST credentials to /api/login or visit /login page'
+    });
   });
 
   app.post('/api/login', (req, res, next) => {

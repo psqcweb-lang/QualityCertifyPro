@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import HomePage from "@/pages/HomePage";
+import ServicesPage from "@/pages/ServicesPage";
 import BlogsPage from "@/pages/BlogsPage";
 import GalleryPage from "@/pages/GalleryPage";
 import Login from "@/pages/Login";
@@ -15,6 +16,7 @@ import AdminDashboard from "@/pages/AdminDashboard";
 import AdminBlogs from "@/pages/AdminBlogs";
 import AdminGallery from "@/pages/AdminGallery";
 import AdminCarousel from "@/pages/AdminCarousel";
+import AdminServices from "@/pages/AdminServices";
 import NotFound from "@/pages/not-found";
 
 function PublicLayout({ children }: { children: React.ReactNode }) {
@@ -33,6 +35,11 @@ function Router() {
       <Route path="/">
         <PublicLayout>
           <HomePage />
+        </PublicLayout>
+      </Route>
+      <Route path="/services">
+        <PublicLayout>
+          <ServicesPage />
         </PublicLayout>
       </Route>
       <Route path="/blogs">
@@ -66,6 +73,11 @@ function Router() {
       <Route path="/admin/carousel">
         <AdminLayout>
           <AdminCarousel />
+        </AdminLayout>
+      </Route>
+      <Route path="/admin/services">
+        <AdminLayout>
+          <AdminServices />
         </AdminLayout>
       </Route>
       <Route component={NotFound} />

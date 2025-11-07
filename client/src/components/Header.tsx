@@ -1,35 +1,20 @@
-import { Moon, Sun, Menu, Phone, Mail, Facebook, Linkedin, ChevronDown, X } from "lucide-react";
+import { Moon, Sun, Menu, Phone, Mail, Facebook, Linkedin, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "./ThemeProvider";
 import { Link, useLocation } from "wouter";
 import { useState } from "react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 
 export default function Header() {
   const { theme, toggleTheme } = useTheme();
   const [location] = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
 
   const isActive = (path: string) => location === path;
-
-  const services = [
-    { label: "ISO 9001 - Quality Management", href: "/services/iso-9001" },
-    { label: "ISO 14001 - Environmental Management", href: "/services/iso-14001" },
-    { label: "ISO 45001 - Occupational Health & Safety", href: "/services/iso-45001" },
-    { label: "ISO 27001 - Information Security", href: "/services/iso-27001" },
-    { label: "NAAC Accreditation Advisory", href: "/services/naac" },
-    { label: "NBA Accreditation Advisory", href: "/services/nba" },
-  ];
 
   const navLinks = [
     { href: "/", label: "Home" },
     { href: "/about", label: "About" },
+    { href: "/services", label: "Services" },
     { href: "/blogs", label: "Blog" },
     { href: "/gallery", label: "Gallery" },
     { href: "/contact", label: "Contact" },
@@ -122,33 +107,6 @@ export default function Header() {
                   </Button>
                 </Link>
               ))}
-
-              {/* Services Dropdown */}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="hover-elevate"
-                    data-testid="button-services-dropdown"
-                  >
-                    Services
-                    <ChevronDown className="ml-1 h-4 w-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-72">
-                  {services.map((service) => (
-                    <Link key={service.href} href={service.href}>
-                      <DropdownMenuItem
-                        className="cursor-pointer"
-                        data-testid={`dropdown-${service.label.toLowerCase().replace(/\s+/g, '-')}`}
-                      >
-                        {service.label}
-                      </DropdownMenuItem>
-                    </Link>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
             </nav>
 
             <div className="flex items-center gap-2">
@@ -204,46 +162,6 @@ export default function Header() {
                   </Button>
                 </Link>
               ))}
-
-              {/* Mobile Services Menu */}
-              <div className="border-t pt-2 mt-2">
-                <Button
-                  variant="ghost"
-                  className="w-full justify-between hover-elevate"
-                  onClick={() => setMobileServicesOpen(!mobileServicesOpen)}
-                  data-testid="button-mobile-services"
-                >
-                  Services
-                  <ChevronDown
-                    className={`h-4 w-4 transition-transform ${
-                      mobileServicesOpen ? "rotate-180" : ""
-                    }`}
-                  />
-                </Button>
-                {mobileServicesOpen && (
-                  <div className="pl-4 mt-2 space-y-1">
-                    {services.map((service) => (
-                      <Link
-                        key={service.href}
-                        href={service.href}
-                        onClick={() => {
-                          setMobileMenuOpen(false);
-                          setMobileServicesOpen(false);
-                        }}
-                      >
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="w-full justify-start text-sm hover-elevate"
-                          data-testid={`link-mobile-${service.label.toLowerCase().replace(/\s+/g, '-')}`}
-                        >
-                          {service.label}
-                        </Button>
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
             </nav>
           </div>
         </div>
